@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kintsugi — Scroll Effect Demo v3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream:  #f4efe6;
+      --ink:    #1e130a;
+      --ink-2:  #3d2b18;
+      --ink-3:  #6a4e30;
+      --gold:   #c9920a;
+    }
+
+    body {
+      background: var(--cream);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      color: var(--ink);
+      min-height: 600vh;
+      overflow-x: hidden;
+    }
+
+    /* Paper grain overlay — sits above canvas, below content */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    }
+
+    main {
+      position: relative;
+      z-index: 2;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12vh 32px 24vh;
+    }
+
+    .eyebrow {
+      font-size: 0.72rem;
+      font-weight: 400;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.4rem;
+    }
+
+    h1 {
+      font-family: 'IM Fell English', serif;
+      font-size: clamp(2.6rem, 6vw, 4.2rem);
+      font-weight: 400;
+      line-height: 1.1;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.01em;
+    }
+
+    .kanji {
+      font-style: italic;
+      color: var(--ink-3);
+      margin-bottom: 3rem;
+      letter-spacing: 0.14em;
+    }
+
+    .rule {
+      width: 56px;
+      height: 1px;
+      background: linear-gradient(to right, var(--gold), transparent);
+      margin-bottom: 3rem;
+    }
+
+    p {
+      font-size: 1.12rem;
+      line-height: 1.9;
+      color: var(--ink-2);
+      margin-bottom: 2rem;
+      font-weight: 300;
+      max-width: 56ch;
+    }
+
+    h2 {
+      font-family: 'IM Fell English', serif;
+      font-size: 1.4rem;
+      font-weight: 400;
+      margin: 4.5rem 0 1.4rem;
+    }
+    h2::before {
+      content: '§';
+      color: var(--gold);
+      margin-right: 0.6em;
+      font-size: 0.85em;
+      opacity: 0.8;
+    }
+
+    blockquote {
+      border-left: 1.5px solid var(--gold);
+      padding: 0.2rem 0 0.2rem 1.8rem;
+      margin: 2.5rem 0;
+      color: var(--ink-3);
+      font-style: italic;
+      font-size: 1.18rem;
+      line-height: 1.75;
+    }
+
+    .colophon {
+      margin-top: 6rem;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(180,130,40,0.25);
+      font-size: 0.78rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      opacity: 0.6;
+    }
+
+    /* Scroll cue */
+    #scroll-cue {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+    }
+    #scroll-cue span {
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: rgba(100,70,20,0.55);
+    }
+    #scroll-cue .stem {
+      width: 1px;
+      height: 36px;
+      background: linear-gradient(to bottom, rgba(180,130,30,0.5), transparent);
+      animation: stem-pulse 2s ease-in-out infinite;
+    }
+    @keyframes stem-pulse {
+      0%, 100% { opacity: 0.35; transform: scaleY(0.75); }
+      50%       { opacity: 1;    transform: scaleY(1); }
+    }
+
+    #progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0%;
+      background: linear-gradient(to right, #8B5E00, #FFD700, #8B5E00);
+      z-index: 10;
+      pointer-events: none;
+      transition: width 0.05s linear;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Canvas is injected by kintsugi.js — no need to add it manually -->
+
+  <div id="progress-bar"></div>
+
+  <main>
+    <p class="eyebrow">The Japanese Art of Repair</p>
+    <h1>Kintsugi</h1>
+    <p class="kanji">金継ぎ &nbsp;·&nbsp; Golden Joinery</p>
+    <div class="rule"></div>
+
+    <p>In fifteenth-century Japan, a broken tea bowl was sent back to China for repair. When it returned, fastened together with ugly iron staples, Japanese craftsmen sought a more beautiful answer — and from that need, kintsugi was born.</p>
+
+    <p>Rather than disguise the damage, kintsugi honors it. Broken seams are filled with lacquer mixed with powdered gold, silver, or platinum, making the fractures the most luminous part of the object. The bowl becomes more beautiful for having been broken.</p>
+
+    <blockquote>
+      Not only is there no attempt to hide the damage, but the repair is illuminated — a philosophy of beauty found in the broken.
+    </blockquote>
+
+    <h2>Wabi-Sabi and Impermanence</h2>
+
+    <p>Kintsugi is rooted in the Japanese aesthetic of wabi-sabi — a worldview that finds beauty in imperfection, impermanence, and incompleteness. Where Western traditions often seek to restore objects to their original, unmarked state, wabi-sabi embraces the passage of time as something to be shown, not hidden.</p>
+
+    <p>A kintsugi bowl carries its entire history visibly. Every crack is a record of a moment: a slip, a fall, a careless afternoon. The gold does not erase that moment; it enshrines it.</p>
+
+    <h2>The Philosophy of Breakage</h2>
+
+    <p>There is a growing tradition of applying kintsugi as metaphor to human experience. We break — through grief, illness, failure, loss — and the question becomes not whether we can return to what we were, but whether we can grow into something richer and more luminous than before.</p>
+
+    <p>The philosopher Kakuzo Okakura wrote in <em>The Book of Tea</em> that true beauty could only be discovered by one who mentally completed the incomplete. Kintsugi makes this completion literal and visible.</p>
+
+    <h2>Technique</h2>
+
+    <p>Traditional kintsugi begins with urushi lacquer, a natural adhesive from the sap of the Toxicodendron vernicifluum tree. Broken pieces are joined and cured for weeks. Layer by layer, more lacquer is applied, each coat fully cured before the next is added.</p>
+
+    <p>Finally, while the last coat is still slightly tacky, powdered gold is dusted across the seam. What was a crack becomes a vein of light running through the body of the object like a river through stone.</p>
+
+    <h2>Legacy</h2>
+
+    <p>Today, kintsugi has spread far beyond the tea ceremony rooms of Kyoto. It appears in art therapy, architecture, digital design, and the language of resilience — a shorthand for the idea that damage does not diminish, but deepens.</p>
+
+    <p>Perhaps that is the most radical claim kintsugi makes: that what has broken and been repaired is not lesser than what has never broken at all.</p>
+
+    <p class="colophon">Scroll to completion &nbsp;·&nbsp; Kintsugi Effect Demo v3</p>
+  </main>
+
+  <div id="scroll-cue">
+    <span>Scroll</span>
+    <div class="stem"></div>
+  </div>
+
+  <!--
+    Load the effect script last so the DOM is ready.
+    The script creates and injects the canvas itself.
+  -->
+  <script src="kintsugi.js"></script>
+
+</body>
+</html>
