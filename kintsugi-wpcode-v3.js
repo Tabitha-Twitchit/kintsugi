@@ -19,21 +19,16 @@
  *     look for post=1234 in the status bar).
  *  7. Activate and Save.
  *
- * THEME COMPATIBILITY:
- *  If the crack is hidden behind a white content wrapper, add this
- *  to Appearance → Customize → Additional CSS:
- *
- *    .wp-site-blocks,
- *    .wp-block-group,
- *    .entry-content,
- *    #content,
- *    .site-content {
- *      background: transparent !important;
- *      position: relative;
- *      z-index: 1;
- *    }
- * ─────────────────────────────────────────────────────────────────
- */
+ /* --- Necessary for kintsugi effect to show through block backgrounds */
+// .wp-site-blocks,
+// .wp-block-group,
+// .entry-content,
+// #content,
+// .inside-article {
+//   background: transparent !important;
+//   position: relative;
+//   z-index: 1;
+// }
 
 (function () {
   'use strict';
